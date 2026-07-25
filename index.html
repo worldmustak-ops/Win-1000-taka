@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>লাকি স্পিন — ঘুরান, মজা করুন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night: #1B1B3A;
+    --night-2: #26265A;
+    --marigold: #F4A300;
+    --vermillion: #E94F37;
+    --cream: #FDF6E3;
+    --teal: #2EC4B6;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: radial-gradient(ellipse at top, var(--night-2) 0%, var(--night) 60%);
+    color: var(--cream);
+    font-family: 'Hind Siliguri', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+  body::before{
+    content:"";
+    position: fixed; inset:0;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(244,163,0,0.08) 0%, transparent 35%),
+      radial-gradient(circle at 85% 75%, rgba(46,196,182,0.08) 0%, transparent 35%);
+    pointer-events:none;
+  }
+  .wrap{ max-width: 720px; margin: 0 auto; padding: 32px 20px 60px; position:relative; z-index:1;}
+
+  header{ text-align:center; margin-bottom: 28px; }
+  .eyebrow{
+    display:inline-block; font-size: 13px; letter-spacing: 0.12em;
+    color: var(--teal); font-weight:600; text-transform:uppercase;
+    border: 1px solid rgba(46,196,182,0.4); border-radius: 999px;
+    padding: 5px 14px; margin-bottom: 14px;
+  }
+  h1{
+    font-family:'Baloo 2', sans-serif; font-weight:800;
+    font-size: clamp(34px, 8vw, 52px);
+    line-height:1.1;
+    background: linear-gradient(90deg, var(--marigold), var(--vermillion));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .sub{ font-size: 16px; color: rgba(253,246,227,0.75); margin-top:10px; max-width:480px; margin-left:auto; margin-right:auto;}
+
+  /* wheel */
+  .wheel-stage{ display:flex; flex-direction:column; align-items:center; margin: 36px 0 8px; }
+  .wheel-frame{ position:relative; width: min(320px, 78vw); height: min(320px, 78vw); }
+  .pointer{
+    position:absolute; top:-14px; left:50%; transform:translateX(-50%);
+    width:0; height:0; border-left:14px solid transparent; border-right:14px solid transparent;
+    border-top:22px solid var(--vermillion); z-index:5;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.4));
+  }
+  .wheel{
+    width:100%; height:100%; border-radius:50%;
+    border: 6px solid var(--marigold);
+    box-shadow: 0 0 0 3px var(--night), 0 0 40px rgba(244,163,0,0.35), inset 0 0 30px rgba(0,0,0,0.25);
+    position:relative; overflow:hidden;
+    transition: transform 4.2s cubic-bezier(0.15, 0.75, 0.15, 1);
+    background: conic-gradient(
+      var(--vermillion) 0deg 45deg,
+      var(--teal) 45deg 90deg,
+      var(--marigold) 90deg 135deg,
+      var(--night-2) 135deg 180deg,
+      var(--vermillion) 180deg 225deg,
+      var(--teal) 225deg 270deg,
+      var(--marigold) 270deg 315deg,
+      var(--night-2) 315deg 360deg
+    );
+  }
+  .wheel span{
+    position:absolute; left:50%; top:50%; transform-origin: 0 0;
+    font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px;
+    color: var(--cream); white-space:nowrap;
+  }
+  .hub{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:54px; height:54px; border-radius:50%;
+    background: var(--cream);
+    border: 4px solid var(--marigold);
+    display:flex; align-items:center; justify-content:center;
+    font-size: 22px; z-index:6;
+  }
+
+  .spin-btn{
+    margin-top: 26px;
+    font-family:'Baloo 2',sans-serif; font-weight:700; font-size:18px;
+    color: var(--night); background: var(--marigold);
+    border:none; border-radius: 999px; padding: 14px 44px;
+    cursor:pointer; letter-spacing:0.02em;
+    box-shadow: 0 6px 0 #b87400, 0 8px 18px rgba(0,0,0,0.35);
+    transition: transform 0.08s ease;
+  }
+  .spin-btn:active{ transform: translateY(4px); box-shadow: 0 2px 0 #b87400; }
+  .spin-btn:disabled{ opacity:0.6; cursor:not-allowed; }
+
+  .result{
+    margin-top:18px; min-height: 30px; text-align:center;
+    font-size:15px; color: var(--teal); font-weight:600;
+  }
+  .note{
+    text-align:center; font-size:12.5px; color: rgba(253,246,227,0.5);
+    margin-top:6px;
+  }
+
+  /* ad slot */
+  .ad-slot{
+    margin: 40px 0; padding: 16px;
+    border: 1px dashed rgba(253,246,227,0.25); border-radius: 14px;
+    background: rgba(255,255,255,0.03);
+    text-align:center;
+  }
+  .ad-slot .ad-label{
+    font-size:11px; letter-spacing:0.1em; text-transform:uppercase;
+    color: rgba(253,246,227,0.4); margin-bottom:10px;
+  }
+  #ad-container{ min-height: 90px; display:flex; align-items:center; justify-content:center; color: rgba(253,246,227,0.3); font-size:13px;}
+
+  /* signup */
+  .card{
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(253,246,227,0.1);
+    border-radius: 18px;
+    padding: 26px 22px;
+    margin-top: 30px;
+  }
+  .card h2{
+    font-family:'Baloo 2',sans-serif; font-size:20px; color:var(--marigold); margin-bottom:6px;
+  }
+  .card p{ font-size:14px; color: rgba(253,246,227,0.7); margin-bottom:16px; }
+  .signup-form{ display:flex; flex-direction:column; gap:10px; }
+  .signup-form input{
+    background: rgba(0,0,0,0.25); border:1px solid rgba(253,246,227,0.2);
+    border-radius:10px; padding:12px 14px; color: var(--cream); font-family:'Hind Siliguri',sans-serif; font-size:14px;
+  }
+  .signup-form input::placeholder{ color: rgba(253,246,227,0.35); }
+  .primary-btn{
+    background: var(--teal); color: var(--night); border:none; border-radius:10px;
+    padding:12px; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px; cursor:pointer;
+  }
+  .primary-btn:hover{ filter: brightness(1.08); }
+
+  .share-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+  .share-btn{
+    flex:1; min-width:140px; text-align:center;
+    background: transparent; border:1px solid var(--vermillion); color: var(--cream);
+    border-radius:10px; padding:12px; font-family:'Baloo 2',sans-serif; font-weight:600; font-size:14px;
+    cursor:pointer; text-decoration:none; display:inline-block;
+  }
+  .share-btn:hover{ background: rgba(233,79,55,0.15); }
+
+  footer{ text-align:center; margin-top: 40px; font-size:11.5px; color: rgba(253,246,227,0.35); line-height:1.6;}
+
+  @media (prefers-reduced-motion: reduce){
+    .wheel{ transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="eyebrow">শুধু মজার জন্য</span>
+    <h1>লাকি স্পিন</h1>
+    <p class="sub">চাকা ঘোরান, দেখুন কী আসে। প্রতিদিন নতুন কুপন কোড আর ছোট্ট চমক — বিনোদনের জন্য, বিনামূল্যে।</p>
+  </header>
+
+  <div class="wheel-stage">
+    <div class="wheel-frame">
+      <div class="pointer"></div>
+      <div class="wheel" id="wheel">
+        <span style="transform: rotate(22.5deg) translate(70px, 0);">🎁 কোড ১</span>
+        <span style="transform: rotate(67.5deg) translate(70px, 0);">⭐ চেষ্টা করুন</span>
+        <span style="transform: rotate(112.5deg) translate(70px, 0);">🎉 কোড ২</span>
+        <span style="transform: rotate(157.5deg) translate(70px, 0);">🍀 আবার ঘুরান</span>
+        <span style="transform: rotate(202.5deg) translate(70px, 0);">🎁 কোড ৩</span>
+        <span style="transform: rotate(247.5deg) translate(70px, 0);">✨ শুভকামনা</span>
+        <span style="transform: rotate(292.5deg) translate(70px, 0);">🎉 কোড ৪</span>
+        <span style="transform: rotate(337.5deg) translate(70px, 0);">🍀 কাছাকাছি!</span>
+      </div>
+      <div class="hub">🎯</div>
+    </div>
+
+    <button class="spin-btn" id="spinBtn">স্পিন করুন</button>
+    <div class="result" id="result"></div>
+    <div class="note">প্রতি স্পিনে একটি মজার কুপন কোড বা বার্তা পাবেন এবং একটি স্পনসর পেজ নতুন ট্যাবে খুলবে — এটাই এই গেমটি বিনামূল্যে চালু রাখতে সাহায্য করে। এটি নগদ অর্থ পুরস্কার নয়।</div>
+  </div>
+
+  <div class="ad-slot">
+    <div class="ad-label">বিজ্ঞাপন</div>
+    <div id="ad-container">বিজ্ঞাপন এখানে লোড হবে</div>
+  </div>
+
+  <div class="card">
+    <h2>সাইন আপ করুন</h2>
+    <p>ইমেইল দিয়ে সাইন আপ করলে প্রতিদিন বাড়তি স্পিনের সুযোগ পাবেন এবং নতুন কুপন কোড সরাসরি জানতে পারবেন।</p>
+    <form class="signup-form" id="signupForm">
+      <input type="text" placeholder="আপনার নাম" required>
+      <input type="email" placeholder="আপনার ইমেইল" required>
+      <button type="submit" class="primary-btn">সাইন আপ করুন</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>বন্ধুদের সাথে শেয়ার করুন</h2>
+    <p>এই স্পিন গেমটি বন্ধুদের সাথে শেয়ার করুন, তারাও মজা করে খেলতে পারবে।</p>
+    <div class="share-row">
+      <a class="share-btn" id="shareWhatsapp" href="#" target="_blank" rel="noopener">WhatsApp-এ শেয়ার</a>
+      <button class="share-btn" id="shareCopy">লিংক কপি করুন</button>
+    </div>
+  </div>
+
+  <footer>
+    এই পেজটি বিজ্ঞাপনের মাধ্যমে চলে। স্পিনের ফলাফল সম্পূর্ণ এলোমেলো এবং শুধুমাত্র বিনোদনের উদ্দেশ্যে — কোনো নগদ অর্থ বা ব্যাংক বোনাসের প্রতিশ্রুতি এখানে দেওয়া হয় না।
+  </footer>
+</div>
+
+<script>
+  const wheel = document.getElementById('wheel');
+  const spinBtn = document.getElementById('spinBtn');
+  const result = document.getElementById('result');
+  let currentRotation = 0;
+  let spinning = false;
+
+  const prizes = [
+    "🎁 কোড ১ পেয়েছেন — SPIN10",
+    "🎉 কোড ২ পেয়েছেন — SPIN15",
+    "🎁 কোড ৩ পেয়েছেন — SPIN20",
+    "🎉 কোড ৪ পেয়েছেন — SPIN25",
+    "🍀 এবার হয়নি, আবার চেষ্টা করুন!",
+    "✨ শুভকামনা, পরের বার আরও ভালো হবে!",
+    "🍀 কাছাকাছি এসেছিলেন, আবার ঘুরান!",
+    "⭐ ভালো চেষ্টা, আবার চেষ্টা করুন!"
+  ];
+
+  // Sponsor link — opens transparently each time someone spins.
+  // This is disclosed to the user in the note above the button.
+  const SPONSOR_LINK = "https://www.effectivecpmnetwork.com/cnn38ab5?key=2ee0c4348ffc101b8107a03f75b065e1";
+
+  spinBtn.addEventListener('click', () => {
+    if (spinning) return;
+    spinning = true;
+    spinBtn.disabled = true;
+    result.textContent = "";
+
+    // Open sponsor page in a new tab (disclosed to the user via the note text)
+    window.open(SPONSOR_LINK, "_blank", "noopener");
+
+    const extraSpins = 5 + Math.floor(Math.random() * 3); // 5-7 full turns
+    const randomAngle = Math.floor(Math.random() * 360);
+    currentRotation += extraSpins * 360 + randomAngle;
+    wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+    setTimeout(() => {
+      const normalized = currentRotation % 360;
+      const sliceIndex = Math.floor(((360 - normalized) % 360) / 45);
+      result.textContent = prizes[sliceIndex];
+      spinning = false;
+      spinBtn.disabled = false;
+    }, 4300);
+  });
+
+  // Signup — placeholder handler (wire to your backend/email service)
+  document.getElementById('signupForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    result.textContent = "";
+    alert("ধন্যবাদ! সাইন আপ সম্পন্ন হয়েছে।");
+    e.target.reset();
+  });
+
+  // Share
+  const pageUrl = window.location.href;
+  document.getElementById('shareWhatsapp').href =
+    "https://wa.me/?text=" + encodeURIComponent("লাকি স্পিন খেলুন, মজা করুন! " + pageUrl);
+
+  document.getElementById('shareCopy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(pageUrl);
+      const btn = document.getElementById('shareCopy');
+      const original = btn.textContent;
+      btn.textContent = "কপি হয়েছে ✓";
+      setTimeout(() => { btn.textContent = original; }, 1800);
+    } catch (err) {
+      alert(pageUrl);
+    }
+  });
+
+  // ---- Adsterra ad slot ----
+  // Replace this with your actual Adsterra ad script/snippet from your Adsterra dashboard.
+  // Example (banner script tag provided by Adsterra) goes inside #ad-container.
+  // <script type="text/javascript" src="//pl_your_adsterra_script_url.js"></script>
+</script>
+</body>
+</html>
